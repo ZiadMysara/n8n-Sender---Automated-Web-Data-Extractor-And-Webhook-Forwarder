@@ -1,0 +1,24 @@
+{
+  "name": "n8n-sender",
+  "version": "2.0.0",
+  "description": "Manifest V3 Chrome Extension that extracts structured data, API snapshots, and async exports from any authenticated website and forwards them to n8n webhooks via a single configuration file.",
+  "type": "module",
+  "scripts": {
+    "demo": "node demo/mock-server.js",
+    "start": "node demo/mock-server.js",
+    "test": "node --test tests/run-tests.js"
+  },
+  "keywords": [
+    "n8n",
+    "webhook",
+    "chrome-extension",
+    "manifest-v3",
+    "web-scraping",
+    "workflow-automation",
+    "data-extraction"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

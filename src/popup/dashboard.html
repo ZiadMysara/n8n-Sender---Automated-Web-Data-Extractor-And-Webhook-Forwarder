@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>n8n Sender — Activity &amp; Logs Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1419;
+      color: #e7e9ea;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #2f3336;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      background: linear-gradient(135deg, #ff6d5a, #ff9f43);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6d5a, #ea4b35);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #e7e9ea;
+      border: 1px solid #2f3336;
+    }
+
+    .btn-secondary:hover {
+      background: #1c1f23;
+    }
+
+    .btn-danger {
+      background: #f4212e;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #d41a24;
+    }
+
+    .filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-input, .filter-select {
+      padding: 8px 12px;
+      background: #1c1f23;
+      border: 1px solid #2f3336;
+      border-radius: 8px;
+      color: #e7e9ea;
+      font-size: 14px;
+      min-width: 200px;
+    }
+
+    .filter-input:focus, .filter-select:focus {
+      outline: none;
+      border-color: #ff6d5a;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #1c1f23;
+      border: 1px solid #2f3336;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #71767b;
+      text-transform: uppercase;
+    }
+
+    .stat-card.info .stat-value { color: #58a6ff; }
+    .stat-card.warn .stat-value { color: #ffd400; }
+    .stat-card.error .stat-value { color: #f4212e; }
+    .stat-card.total .stat-value { color: #00ba7c; }
+
+    .logs-container {
+      background: #1c1f23;
+      border: 1px solid #2f3336;
+      border-radius: 12px;
+      overflow: hidden;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      padding: 12px 16px;
+      border-bottom: 1px solid #2f3336;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      display: grid;
+      grid-template-columns: 190px 80px 130px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+
+    .log-entry:hover {
+      background: #0f1419;
+    }
+
+    .log-timestamp {
+      color: #71767b;
+      font-size: 12px;
+    }
+
+    .log-level {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .log-level.info {
+      background: rgba(88, 166, 255, 0.2);
+      color: #58a6ff;
+    }
+
+    .log-level.warn {
+      background: rgba(255, 212, 0, 0.2);
+      color: #ffd400;
+    }
+
+    .log-level.error {
+      background: rgba(244, 33, 46, 0.2);
+      color: #f4212e;
+    }
+
+    .log-source {
+      color: #ff6d5a;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .log-message {
+      color: #e7e9ea;
+      word-break: break-word;
+    }
+
+    .log-data {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+      padding: 8px;
+      background: #0f1419;
+      border-radius: 4px;
+      color: #8b98a5;
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #71767b;
+    }
+
+    .auto-refresh-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00ba7c;
+      margin-right: 4px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .auto-refresh-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #e7e9ea;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>⚡ n8n Sender — Activity &amp; Logs Dashboard</h1>
+      <div class="controls">
+        <label class="auto-refresh-label">
+          <input type="checkbox" id="autoRefresh" checked>
+          <span class="auto-refresh-indicator"></span>
+          Auto-refresh (2s)
+        </label>
+        <button class="btn btn-primary" id="refreshBtn">🔄 Refresh</button>
+        <button class="btn btn-danger" id="clearBtn">🗑️ Clear All</button>
+        <button class="btn btn-secondary" id="exportBtn">📥 Export JSON</button>
+      </div>
+    </header>
+
+    <div class="stats" id="statsContainer">
+      <div class="stat-card total">
+        <div class="stat-value" id="totalCount">0</div>
+        <div class="stat-label">Total Events</div>
+      </div>
+      <div class="stat-card info">
+        <div class="stat-value" id="infoCount">0</div>
+        <div class="stat-label">Info</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-value" id="warnCount">0</div>
+        <div class="stat-label">Warnings</div>
+      </div>
+      <div class="stat-card error">
+        <div class="stat-value" id="errorCount">0</div>
+        <div class="stat-label">Errors</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input type="text" class="filter-input" id="searchInput" placeholder="🔍 Search events or payloads...">
+      <select class="filter-select" id="levelFilter">
+        <option value="all">All Levels</option>
+        <option value="info">Info Only</option>
+        <option value="warn">Warnings Only</option>
+        <option value="error">Errors Only</option>
+      </select>
+      <select class="filter-select" id="sourceFilter">
+        <option value="all">All Sources</option>
+        <option value="ServiceWorker">Service Worker</option>
+        <option value="ContentScript">Content Proxy</option>
+        <option value="Webhook">n8n Webhook</option>
+        <option value="Scheduler">Scheduler</option>
+      </select>
+    </div>
+
+    <div class="logs-container" id="logsContainer">
+      <div class="empty-state">Loading activity logs...</div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

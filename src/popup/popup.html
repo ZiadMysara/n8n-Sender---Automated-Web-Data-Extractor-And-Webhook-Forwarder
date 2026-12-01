@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>n8n Sender</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <div>
+          <h1>n8n Sender</h1>
+          <p class="subtitle">Web Data Extractor &amp; Webhook Forwarder</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" id="dashboardBtn" title="Open Live Logs Dashboard">
+          📊
+        </button>
+        <button class="btn-icon" id="settingsBtn" title="Configuration &amp; Webhook Test">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <div class="config-banner" id="configBanner">
+      <div class="config-row">
+        <span class="config-label">Target:</span>
+        <span class="config-value" id="activeTargetUrl">Loading...</span>
+      </div>
+      <div class="config-row">
+        <span class="config-label">n8n Webhook:</span>
+        <span class="config-value" id="activeWebhookUrl">Loading...</span>
+      </div>
+    </div>
+
+    <div class="tools-section">
+      <h2 class="section-title">System Diagnostics</h2>
+      <div class="status-box">
+        <div class="status-box-header">
+          <span>Connection &amp; Session Health</span>
+          <button class="btn btn-primary btn-sm" id="testConnectionBtn">
+            🔍 Check Status
+          </button>
+        </div>
+        <div id="connectionStatus" class="connection-details">
+          Click "Check Status" to verify target tab &amp; n8n webhook readiness
+        </div>
+      </div>
+    </div>
+
+    <div class="tools-section">
+      <h2 class="section-title">Configured Pipelines</h2>
+      <div id="toolsList" class="tools-list"></div>
+    </div>
+
+    <div class="history-section">
+      <h2 class="section-title">Recent Deliveries</h2>
+      <div id="historyList" class="history-list">
+        <p class="empty-state">No deliveries yet</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Schedule Modal -->
+  <div id="scheduleModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Schedule Daily Delivery</h3>
+        <button class="btn-icon modal-close" id="closeModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-description">
+          Automatically extract data and forward it to n8n every day at the selected time.
+        </p>
+        <div class="form-group">
+          <label for="scheduleTime">Daily Run Time (24h)</label>
+          <input type="time" id="scheduleTime" name="scheduleTime" value="08:00">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="removeScheduleBtn">Disable</button>
+        <button class="btn btn-secondary" id="cancelSchedule">Cancel</button>
+        <button class="btn btn-primary" id="saveSchedule">Save Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Webhook Test Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Active Configuration</h3>
+        <button class="btn-icon modal-close" id="closeSettingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-description">
+          Defaults are loaded from <code>src/config.js</code>. You can test your n8n webhook or apply quick session overrides below.
+        </p>
+        <div class="form-group">
+          <label for="overrideTargetUrl">Target Website Base URL</label>
+          <input type="url" id="overrideTargetUrl" placeholder="http://localhost:8787">
+        </div>
+        <div class="form-group">
+          <label for="overrideWebhookUrl">n8n Webhook URL</label>
+          <input type="url" id="overrideWebhookUrl" placeholder="https://n8n.example.com/webhook/ingest">
+        </div>
+        <div class="form-group checkbox-group">
+          <label>
+            <input type="checkbox" id="overrideSaveLocal">
+            Also save a local copy in Chrome Downloads
+          </label>
+        </div>
+        <div id="webhookTestResult" class="webhook-test-result"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" id="resetSettingsBtn" title="Revert to src/config.js defaults">
+          Reset
+        </button>
+        <button class="btn btn-secondary btn-sm" id="testWebhookBtn">
+          📡 Ping n8n
+        </button>
+        <button class="btn btn-primary btn-sm" id="saveSettingsBtn">
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

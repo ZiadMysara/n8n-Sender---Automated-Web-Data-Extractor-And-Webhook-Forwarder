@@ -1,0 +1,70 @@
+{
+  "name": "n8n Sender — Universal Web Data Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "n8n-ingest",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": false
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "n8n-sender-ingest"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize incoming JSON payloads or CSV/File uploads from n8n Sender\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst pipelineId = headers['x-pipeline-id'] || item.json.body?.pipelineId || 'unknown';\nconst pipelineType = headers['x-pipeline-type'] || 'payload';\nconst reportDate = headers['x-report-date'] || item.json.body?.reportDate || new Date().toISOString().slice(0, 10);\nconst fileName = headers['x-file-name'] || null;\n\nreturn [\n  {\n    json: {\n      pipelineId,\n      pipelineType,\n      reportDate,\n      fileName,\n      receivedAt: new Date().toISOString(),\n      payload: item.json.body || item.json\n    },\n    binary: item.binary\n  }\n];"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Normalize Metadata & Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'ok', pipelineId: $json.pipelineId, receivedAt: $json.receivedAt }) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Respond to Extension",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Metadata & Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Metadata & Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond to Extension",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
